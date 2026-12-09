@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a3d4faa977ed23488539ffcb9b921ff, type: 3}
+  m_Name: Ads Data
+  m_EditorClassIdentifier: 
+  _interstitialAdInterval: 1
+  _minDelayBetweenInterstitial: 10
+  _rewardedAdFrequency: 1
+  _minDelayBetweenRewarded: 20
+  _adsType: 0
+  _enableBanner: 0
+  _enableInterstitial: 1
+  _enableRewarded: 1
+  _douyinRewardedId: 13a9ij4f853g9a1abm
+  _douyinInterstitialId: 267opbvkyti6chi55t
+  _douyinBannerId: 
