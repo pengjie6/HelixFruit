@@ -41,8 +41,8 @@
 
 [Info][OPS.OBF][OnProcess_Assets] Process component Analyse Unity Animation Methods
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Iterate components in loaded build scene Assets/_Ads/_GDPR/GDPR.unity.
-[Debug][OPS.OBF][OnAnalyse_Component_Scenes] Found 3 Root GameObjects in Scene Assets/_Ads/_GDPR/GDPR.unity
-[Debug][OPS.OBF][OnAnalyse_Component_Scenes] Found 15 Components in Scene Assets/_Ads/_GDPR/GDPR.unity
+[Debug][OPS.OBF][OnAnalyse_Component_Scenes] Found 4 Root GameObjects in Scene Assets/_Ads/_GDPR/GDPR.unity
+[Debug][OPS.OBF][OnAnalyse_Component_Scenes] Found 17 Components in Scene Assets/_Ads/_GDPR/GDPR.unity
 [Info][OPS.OBF][OnAnalyse_Component_Scenes] Process component Analyse Unity Event Component
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Find unity event methods in Main Camera of type UnityEngine.Transform
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Find unity event methods in Main Camera of type UnityEngine.Camera
@@ -59,6 +59,8 @@
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Find unity event methods in loading text of type TMPro.TextMeshProUGUI
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Find unity event methods in Loading of type UnityEngine.Transform
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Find unity event methods in Loading of type Loading
+[Debug][OPS.OBF][OnAnalyse_Component_Scenes] Find unity event methods in AdManager of type UnityEngine.Transform
+[Debug][OPS.OBF][OnAnalyse_Component_Scenes] Find unity event methods in AdManager of type AdManager
 [Info][OPS.OBF][OnAnalyse_Component_Scenes] Process component Analyse MonoScript
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Found mono script reference UnityEngine.UI.CanvasScaler for Canvas GDPR
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Found mono script reference in serialized properties for Canvas GDPR (1):
@@ -79,6 +81,10 @@
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Found mono script reference Loading for Loading
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Found mono script reference in serialized properties for Loading (1):
   - Loading
+
+[Debug][OPS.OBF][OnAnalyse_Component_Scenes] Found mono script reference AdManager for AdManager
+[Debug][OPS.OBF][OnAnalyse_Component_Scenes] Found mono script reference in serialized properties for AdManager (1):
+  - AdManager
 
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Iterate components in not loaded build scene Assets/_Game/Scenes/Game.unity.
 [Debug][OPS.OBF][OnAnalyse_Component_Scenes] Found 11 Root GameObjects in Scene Assets/_Game/Scenes/Game.unity
