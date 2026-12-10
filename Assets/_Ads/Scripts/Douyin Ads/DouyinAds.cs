@@ -29,14 +29,31 @@ public class DouyinAds : Ads
     float _moduleStartTime;
     float _lastInterstitialShowTime = -999f;
 
-    string RewardedAdUnitId => _data != null ? _data.DouyinRewardedId : null;
-    string InterstitialAdUnitId => _data != null ? _data.DouyinInterstitialId : null;
+    // 广告位 ID 以 GDPR 场景 AdManager 上手填的为准（AdIdSource 在切场景前已缓存），
+    // AdManager 里没填时回退到 Ads Data.asset。
+    string RewardedAdUnitId =>
+        !string.IsNullOrEmpty(AdIdSource.RewardedId) ? AdIdSource.RewardedId
+        : (_data != null ? _data.DouyinRewardedId : null);
+
+    string InterstitialAdUnitId =>
+        !string.IsNullOrEmpty(AdIdSource.InterstitialId) ? AdIdSource.InterstitialId
+        : (_data != null ? _data.DouyinInterstitialId : null);
     string BannerAdUnitId => _data != null ? _data.DouyinBannerId : null;
 
     #region 生命周期
 
     void Awake()
     {
+        // 场景重载时，本物体可能挂在"重复的 AdsManager"下面。
+        // AdsManager.Awake 会销毁重复体，但 Unity 仍会先调用到这里（子物体 Awake 独立执行）：
+        // 如果不拦住，会先创建一套广告实例，随后随父物体销毁又被销毁，
+        // 日志里就是 "ad destroyed before close"（errCode -101）这类刚建就毁的噪音。
+        // 判断：AdsManager.Instance 已存在，且自己不属于它 → 我是重复体，什么都不做。
+        if (AdsManager.Instance != null && !transform.IsChildOf(AdsManager.Instance.transform))
+        {
+            return;
+        }
+
         if (_data == null)
         {
             Debug.LogError($"{nameof(DouyinAds)}: AdsDataSO 未赋值，广告不会初始化。", this);
@@ -62,6 +79,8 @@ public class DouyinAds : Ads
 
     void InitializeAds()
     {
+        Debug.Log($"[抖音广告] 广告位：激励视频 = {RewardedAdUnitId ?? "(未配置)"}，插屏 = {InterstitialAdUnitId ?? "(未配置)"}");
+
         InitSdk();
         CreateRewardedAd();
         CreateInterstitialAd();
@@ -244,6 +263,7 @@ public class DouyinAds : Ads
 
     bool _interstitialReady;
     bool _interstitialPendingShow;
+    bool _interstitialLoading; // Load 在途标记，避免并发调用两次 Load 触发容器 API_ERROR
 
     /// <summary>
     /// 每次创建实例都自增。回调里先比对代号，避免「旧实例的延迟回调」误伤新实例
@@ -294,6 +314,9 @@ public class DouyinAds : Ads
     void ShowInterstitialNow()
     {
         if (_interstitialAd == null) return;
+
+        // 双保险：展示前再查一次加载状态，避免对未加载实例调 Show 报 API_ERROR
+        if (!_interstitialReady && !IsInterstitialActuallyLoaded()) return;
 
         try
         {
@@ -348,6 +371,7 @@ public class DouyinAds : Ads
             ad.OnError += (code, message) => HandleInterstitialError(gen, ad, code, message);
             ad.OnClose += () => HandleInterstitialClosed(gen, ad);
 
+            _interstitialLoading = true;
             ad.Load();
         }
         catch (Exception e)
@@ -367,13 +391,16 @@ public class DouyinAds : Ads
     void TryLoadInterstitial()
     {
         if (_interstitialAd == null) return;
+        if (_interstitialLoading) return; // 已有 Load 在途，重复调 Load 会报 API_ERROR
 
         try
         {
+            _interstitialLoading = true;
             _interstitialAd.Load();
         }
         catch (Exception e)
         {
+            _interstitialLoading = false;
             Debug.LogWarning($"[抖音广告] 加载插屏异常：{e.Message}");
         }
     }
@@ -382,6 +409,7 @@ public class DouyinAds : Ads
     {
         if (!IsCurrentInterstitial(gen, ad)) return;
 
+        _interstitialLoading = false;
         _interstitialReady = true;
         Debug.Log("[抖音广告] 插屏加载完成");
 
@@ -393,15 +421,21 @@ public class DouyinAds : Ads
         if (!IsCurrentInterstitial(gen, ad)) return;
 
         _interstitialReady = false;
+        _interstitialLoading = false;
+        _interstitialPendingShow = false;
 
-        // 插屏实例可复用：关闭后重新 Load 够下一次用，不要销毁重建
-        TryLoadInterstitial();
+        // 开发者工具/真机上插屏展示完原生实例即失效，在旧实例上继续 Load 会报
+        // "interstitial ad is not created"。销毁后立刻重建一条备用。
+        // DestroyInterstitialAd 会自增代号，本实例后续迟到的回调全部失效，不会误伤新实例。
+        DestroyInterstitialAd();
+        CreateInterstitialAd();
     }
 
     void HandleInterstitialError(int gen, TTInterstitialAd ad, int code, string message)
     {
         if (!IsCurrentInterstitial(gen, ad)) return;
 
+        _interstitialLoading = false;
         _interstitialReady = false;
         _interstitialPendingShow = false;
 
@@ -426,6 +460,7 @@ public class DouyinAds : Ads
 
         _interstitialAd = null;
         _interstitialReady = false;
+        _interstitialLoading = false;
     }
 
     #endregion
